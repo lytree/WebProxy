@@ -19,7 +19,7 @@ import { PolyFill } from "../lib/PolyFill";
 import { Debug } from "../lib/Debug";
 import { Settings } from "./Settings";
 import { Utils } from "../lib/Utils";
-import { GeneralOptions, ProxyRule, ProxyRulesSubscription, ProxyServer, ProxyServerFromSubscription, ProxyServerSubscription, SettingsConfig, SmartProfile, UpdateInfo } from "./definitions";
+import { GeneralOptions, ProxyRule, ProxyRuleSpecialProxyServer, ProxyRulesSubscription, ProxyServer, ProxyServerFromSubscription, ProxyServerSubscription, SettingsConfig, SmartProfile, UpdateInfo } from "./definitions";
 import { ProxyEngine } from "./ProxyEngine";
 import { ProxyRules } from "./ProxyRules";
 import { SubscriptionUpdater } from "./SubscriptionUpdater";
@@ -65,8 +65,13 @@ export class SettingsOperation {
 
 		return settingsCopy;
 	}
-	public static copyNonSyncableSettings(destSettings: SettingsConfig, sourceSettings: SettingsConfig) {
-		/** Copies non-syncable settings. Can be used to copy from local settings to newly received synced data. */
+	/**
+	 * Copies non-syncable settings. Can be used to copy from local settings to newly received synced data.
+	 * @param keepDestProxiesWhenSourceMissing When a proxy server subscription has no match in the source,
+	 * keep the proxies it already has in the destination (if they are valid) instead of clearing them.
+	 * Use it when the destination is the local storage data, which is not stripped of subscription proxies.
+	 */
+	public static copyNonSyncableSettings(destSettings: SettingsConfig, sourceSettings: SettingsConfig, keepDestProxiesWhenSourceMissing: boolean = false) {
 		if (destSettings.proxyProfiles && destSettings.proxyProfiles.length)
 			for (const destProfile of destSettings.proxyProfiles) {
 				if (destProfile.rulesSubscriptions && destProfile.rulesSubscriptions.length) {
@@ -99,9 +104,15 @@ export class SettingsOperation {
 		if (destSettings.proxyServerSubscriptions && destSettings.proxyServerSubscriptions.length)
 			for (const destSubscription of destSettings.proxyServerSubscriptions) {
 
-				let srcSubscription = sourceSettings.proxyServerSubscriptions.find(x => x.name == destSubscription.name && x.url == destSubscription.url);
+				let srcSubscription = sourceSettings.proxyServerSubscriptions?.find(x => x.name == destSubscription.name && x.url == destSubscription.url);
 				if (!srcSubscription) {
-					destSubscription.proxies = [];
+					if (keepDestProxiesWhenSourceMissing && Array.isArray(destSubscription.proxies)) {
+						// keeping the stored proxies, only dropping malformed items
+						destSubscription.proxies = destSubscription.proxies.filter(p => p && typeof p === 'object');
+					}
+					else {
+						destSubscription.proxies = [];
+					}
 					continue;
 				}
 
@@ -246,15 +257,18 @@ export class SettingsOperation {
 	}
 
 	public static findProxyServerByIdFromList(id: string, proxyServers: ProxyServer[], proxyServerSubs: ProxyServerSubscription[]): ProxyServer {
+		if (!id)
+			return null;
+
 		if (proxyServers) {
-			let proxy = proxyServers.find(item => item.id === id);
+			let proxy = proxyServers.find(item => item.id == id);
 			if (proxy !== undefined)
 				return proxy;
 		}
 
 		if (proxyServerSubs)
 			for (let subscription of proxyServerSubs) {
-				let proxy = subscription.proxies.find(item => item.id === id);
+				let proxy = subscription.proxies.find(item => item.id == id);
 				if (proxy !== undefined)
 					return proxy;
 			}
@@ -277,17 +291,67 @@ export class SettingsOperation {
 	}
 
 	public static findProxyServerById(id: string): ProxyServer {
-		let proxy = Settings.current.proxyServers.find(item => item.id === id);
+		if (!id)
+			return null;
+
+		let proxy = Settings.current.proxyServers.find(item => item.id == id);
 		if (proxy !== undefined)
 			return proxy;
 
 		for (let subscription of Settings.current.proxyServerSubscriptions) {
-			proxy = subscription.proxies.find(item => item.id === id);
+			proxy = subscription.proxies.find(item => item.id == id);
 			if (proxy !== undefined)
 				return proxy;
 		}
 
 		return null;
+	}
+
+	/** Finds the first proxy server with this host and port, from the saved servers and then the subscriptions.
+	 * @param host must be normalized with `normalizeProxyHost` */
+	public static findProxyServerByHost(host: string, port: number | string, withUsername: boolean = false): ProxyServer {
+		let proxy = SettingsOperation.findProxyServerByHostInList(Settings.current?.proxyServers, host, port, withUsername);
+		if (proxy)
+			return proxy;
+
+		let subscriptions = Settings.current?.proxyServerSubscriptions;
+		if (subscriptions) {
+			for (let subscription of subscriptions) {
+				proxy = SettingsOperation.findProxyServerByHostInList(subscription?.proxies, host, port, withUsername);
+				if (proxy)
+					return proxy;
+			}
+		}
+		return null;
+	}
+
+	private static findProxyServerByHostInList(proxies: ProxyServer[], host: string, port: number | string, withUsername: boolean): ProxyServer {
+		if (proxies) {
+			for (let proxy of proxies) {
+				if (SettingsOperation.isProxyServerHost(proxy, host, port) &&
+					(!withUsername || proxy.username))
+					return proxy;
+			}
+		}
+		return null;
+	}
+
+	/** Checks the proxy server host and port, port can be number or string.
+	 * @param host must be normalized with `normalizeProxyHost` */
+	public static isProxyServerHost(proxy: ProxyServer, host: string, port: number | string): boolean {
+		// port goes first, it is the cheapest check and rules out almost every server
+		if (proxy == null || proxy.port != port || !proxy.host)
+			return false;
+
+		// most hosts are saved already normalized, so normalizing is rarely needed
+		return proxy.host == host || SettingsOperation.normalizeProxyHost(proxy.host) == host;
+	}
+
+	/** Lower case host without IPv6 brackets, empty for null */
+	public static normalizeProxyHost(host: string): string {
+		if (host == null)
+			return '';
+		return String(host).toLowerCase().replace(/^\[|\]$/g, '');
 	}
 
 	public static sortProxyServers(proxyServers: ProxyServer[]) {
@@ -889,16 +953,23 @@ export class SettingsOperation {
 	}
 
 	/** Updates the `proxy server` used in the proxy rules for all SmartProfiles*/
-	public static updateSmartProfilesRulesProxyServer() {
-		const proxyServers = Settings.current.proxyServers;
-		const proxyServerSubs = Settings.current.proxyServerSubscriptions;
-		const profiles = Settings.current.proxyProfiles;
+	public static updateSmartProfilesRulesProxyServer(config: SettingsConfig = Settings.current) {
+		const proxyServers = config.proxyServers;
+		const proxyServerSubs = config.proxyServerSubscriptions;
+		const profiles = config.proxyProfiles;
+		const hasNotLoadedSubscriptions = SettingsOperation.hasNotLoadedServerSubscriptions(proxyServerSubs);
 
 		for (const profile of profiles) {
 			if (!profile.proxyRules)
 				continue;
 			for (const rule of profile.proxyRules) {
 				if (!rule.proxyServerId) {
+					rule.proxy = null;
+					continue;
+				}
+				if (rule.proxyServerId == ProxyRuleSpecialProxyServer.DefaultGeneral ||
+					rule.proxyServerId == ProxyRuleSpecialProxyServer.ProfileProxy) {
+					// special ids are not actual servers, the choice should be kept
 					rule.proxy = null;
 					continue;
 				}
@@ -912,11 +983,54 @@ export class SettingsOperation {
 				}
 				else {
 					rule.proxy = null;
-					rule.proxyServerId = null;
+					// the server might belong to a subscription which is not loaded yet
+					if (!hasNotLoadedSubscriptions)
+						rule.proxyServerId = null;
 				}
 			}
 		}
 	}
+
+	/** Is there any enabled subscription that its proxies are not loaded yet. Backups and synced data never contain them. */
+	private static hasNotLoadedServerSubscriptions(proxyServerSubs: ProxyServerSubscription[]): boolean {
+		return !!proxyServerSubs?.some(item => item.enabled && !item.proxies?.length);
+	}
+
+	/** Old backups don't have `id` in the servers and `proxyServerId` in the rules. The rule's id is found from its proxy object */
+	private static fillBackupProxyServerIds(backupConfig: any) {
+		const backupServers: any[] = Array.isArray(backupConfig.proxyServers) ? backupConfig.proxyServers : [];
+		const backupProfiles: any[] = Array.isArray(backupConfig.proxyProfiles) ? backupConfig.proxyProfiles : [];
+
+		// the servers are copied more than once during the restore, without an id every copy gets a different one
+		for (const server of backupServers) {
+			if (server && typeof server === 'object')
+				server.id ||= Utils.getNewUniqueIdString();
+		}
+
+		// the oldest format has the rules outside of the profiles
+		for (const rulesOwner of [backupConfig, ...backupProfiles]) {
+			if (!Array.isArray(rulesOwner?.proxyRules))
+				continue;
+
+			for (const rule of rulesOwner.proxyRules) {
+				if (!rule?.proxy || rule.proxyServerId)
+					continue;
+
+				const server = backupServers.find(item => item?.id && item.id == rule.proxy.id) ||
+					backupServers.find(item => item?.name && item.name == rule.proxy.name);
+
+				// the proxy might belong to a subscription
+				rule.proxyServerId = server?.id || rule.proxy.id;
+			}
+		}
+	}
+
+	/** The old versions were not trimming the host when importing JSON, so it can exist in the backups */
+	private static trimProxyServerHost(proxyServer: ProxyServer) {
+		if (typeof proxyServer.host === 'string')
+			proxyServer.host = proxyServer.host.trim();
+	}
+
 	public static restoreBackup(fileData: string) {
 		if (fileData == null)
 			return { success: false, message: "Invalid data" };
@@ -931,9 +1045,15 @@ export class SettingsOperation {
 		SettingsOperation.saveAllSync();
 
 		// update proxy rules/config
+		Settings.updateActiveSettings();
+
 		proxyEngineLib.updateBrowsersProxyConfig();
 
-		Settings.updateActiveSettings();
+		// update the timers, and reload because backups don't include the content of the subscriptions
+		subscriptionUpdaterLib.setServerSubscriptionsRefreshTimers();
+		subscriptionUpdaterLib.reloadEmptyServerSubscriptions();
+		subscriptionUpdaterLib.setRulesSubscriptionsRefreshTimers();
+		subscriptionUpdaterLib.reloadEmptyRulesSubscriptions();
 
 		return { success: true, message: api.i18n.getMessage("settingsRestoreSettingsSuccess") }
 	}
@@ -957,6 +1077,8 @@ export class SettingsOperation {
 				Debug.error('Backup data is missing `Version` field', fileData);
 				return { success: false, message: api.i18n.getMessage("settingsRestoreSettingsFailedInvalid") };
 			}
+			SettingsOperation.fillBackupProxyServerIds(backupConfig);
+
 			let settingsCopy = new SettingsConfig();
 			settingsCopy.CopyFrom(currentSettings);
 
@@ -992,8 +1114,9 @@ export class SettingsOperation {
 				for (const backupProxy of backupConfig.proxyServers) {
 					let newProxy = new ProxyServer();
 					newProxy.CopyFrom(backupProxy);
+					SettingsOperation.trimProxyServerHost(newProxy);
 
-					if (newProxy.isValid())
+					if (newProxy.isValid() && Utils.isValidProxyHost(newProxy.host))
 						newProxyServers.push(newProxy);
 				}
 				settingsCopy.proxyServers = newProxyServers;
@@ -1008,6 +1131,10 @@ export class SettingsOperation {
 
 					let newSubscription = new ProxyServerSubscription();
 					newSubscription.CopyFrom(backupSub);
+					if (newSubscription.proxies) {
+						newSubscription.proxies.forEach(p => SettingsOperation.trimProxyServerHost(p));
+						newSubscription.proxies = newSubscription.proxies.filter(p => Utils.isValidProxyHost(p.host));
+					}
 
 					newSubs.push(newSubscription);
 				}
@@ -1046,15 +1173,22 @@ export class SettingsOperation {
 				}
 			}
 
-			if (backupConfig.defaultProxyServerId) {
-				let proxyServerSub = SettingsOperation.findProxyServerByIdFromList(
-					backupConfig.defaultProxyServerId,
-					settingsCopy.proxyServers,
-					settingsCopy.proxyServerSubscriptions
-				);
-				if (proxyServerSub) {
-					// yes it is valid
-					settingsCopy.defaultProxyServerId = proxyServerSub.id;
+			let defaultProxyServer = SettingsOperation.findProxyServerByIdFromList(
+				settingsCopy.defaultProxyServerId,
+				settingsCopy.proxyServers,
+				settingsCopy.proxyServerSubscriptions
+			);
+			if (!defaultProxyServer) {
+				let isRejected = Array.isArray(backupConfig.proxyServers) &&
+					backupConfig.proxyServers.some(item => item?.id == settingsCopy.defaultProxyServerId);
+
+				// the default server of the previous settings, while their subscriptions are replaced by the backup
+				let isLeftover = !backupConfig.defaultProxyServerId && !!backupConfig.proxyServerSubscriptions;
+
+				// keeping the id if the server might belong to a subscription which is not loaded yet
+				if (isRejected || isLeftover || !SettingsOperation.hasNotLoadedServerSubscriptions(settingsCopy.proxyServerSubscriptions)) {
+					// the server is not restored, `ensureIntegrityOfSettings` will select the first one
+					settingsCopy.defaultProxyServerId = null;
 				}
 			}
 
@@ -1063,6 +1197,9 @@ export class SettingsOperation {
 				settingsCopy.version = version;
 			});
 			Settings.ensureIntegrityOfSettings(settingsCopy);
+
+			// the rules should only use the validated servers, not the raw proxy objects of the backup
+			SettingsOperation.updateSmartProfilesRulesProxyServer(settingsCopy);
 
 			return { success: true, config: settingsCopy };
 
@@ -1082,9 +1219,9 @@ export class SettingsOperation {
 		SettingsOperation.saveAllSync();
 
 		// update proxy rules/config
-		proxyEngineLib.updateBrowsersProxyConfig();
-
 		Settings.updateActiveSettings();
+
+		proxyEngineLib.updateBrowsersProxyConfig();
 	}
 
 	public static restoreBackup_OLD(fileData: string) {

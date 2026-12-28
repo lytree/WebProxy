@@ -93,7 +93,9 @@ export class ProxyEngineChrome {
 			});
 	}
 
-	private static generateChromePacScript(profile: SmartProfileCompiled, currentProxyServer: ProxyServer): string {
+	private static generateChromePacScript(
+		profile: SmartProfileCompiled = Settings.active?.activeProfile,
+		currentProxyServer: ProxyServer = Settings.active?.currentProxyServer): string {
 		let profileType = profile.profileType;
 		let resultCurrentProxyServer = this.convertActiveProxyServer(currentProxyServer);
 
@@ -132,7 +134,7 @@ const CompiledProxyRuleType = {
 	SearchDomainSubdomainAndPath: ${CompiledProxyRuleType.SearchDomainSubdomainAndPath}
 }
 const activeProfileType = +'${profileType}';
-const currentProxyServer = "${resultCurrentProxyServer}";
+const currentProxyServer = ${JSON.stringify(resultCurrentProxyServer)};
 const resultDirect = "DIRECT";
 const resultSystem = "SYSTEM";
 const verboseDiagnostics = ${(DiagDebug?.enabled == true)}; // set to true for verbose logs using chrome flag. https://support.google.com/chrome/a/answer/6271171?hl=en#zippy=%2Cview-network-data%2Cget-network-logs
@@ -278,14 +280,14 @@ function findMatchedUrlInRules(searchUrl, host, hostAndPort, rules) {
 							return rule;
 
 						rule.searchHost ??= extractHostFromInvalidUrl(rule.search);
-						if (rule.searchHost != null) {
+						if (rule.searchHost == null)
+							continue;
 
-							// should be the same
-							if (rule.searchHost != host && !host.endsWith('.' + rule.searchHost))
-								continue;
+						// should be the same
+						if (rule.searchHost != host && !host.endsWith('.' + rule.searchHost))
+							continue;
 
-							// after this state, we are sure that the url is for the same domain, now just checking the path
-						}
+						// after this state, we are sure that the url is for the same domain, now just checking the path
 
 						// subdomains
 						if (schemaLessUrlLowerCase.includes('.' + rule.search))
@@ -368,14 +370,14 @@ function findMatchedUrlInRules(searchUrl, host, hostAndPort, rules) {
 								return rule;
 
 							rule.searchHost ??= extractHostFromInvalidUrl(rule.search);
-							if (rule.searchHost != null) {
+							if (rule.searchHost == null)
+								continue;
 
-								// should be the same
-								if (rule.searchHost != host && !host.endsWith('.' + rule.searchHost))
-									continue;
+							// should be the same
+							if (rule.searchHost != host && !host.endsWith('.' + rule.searchHost))
+								continue;
 
-								// after this state, we are sure that the url is for the same domain, now just checking the path
-							}
+							// after this state, we are sure that the url is for the same domain, now just checking the path
 
 							// subdomains
 							if (schemaLessUrlLowerCase.includes('.' + rule.search))
@@ -482,7 +484,7 @@ function extractHostFromUrl(url) {
 				search = 'null';
 
 			if (rule.proxy) {
-				compiledRulesAsStringArray.push(`{search:${search},regex:${rule.regex?.toString() || 'null'},compiledRuleType:${rule.compiledRuleType},proxy:"${this.convertActiveProxyServer(rule.proxy)}"}`);
+				compiledRulesAsStringArray.push(`{search:${search},regex:${rule.regex?.toString() || 'null'},compiledRuleType:${rule.compiledRuleType},proxy:${JSON.stringify(this.convertActiveProxyServer(rule.proxy))}}`);
 			} else {
 				compiledRulesAsStringArray.push(`{search:${search},regex:${rule.regex?.toString() || 'null'},compiledRuleType:${rule.compiledRuleType}}`);
 			}

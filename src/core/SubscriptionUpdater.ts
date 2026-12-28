@@ -168,6 +168,9 @@ export class SubscriptionUpdater {
 
 					SettingsOperation.saveAllSync(false);
 
+					// the selected proxy might belong to this subscription, so it has to be resolved again
+					ProxyEngine.notifyProxyRulesChanged();
+
 					// Fire-and-forget: update country codes for proxy servers
 					SubscriptionUpdater.updateProxyServersCountryCode(subscription.proxies);
 
@@ -264,7 +267,7 @@ export class SubscriptionUpdater {
 						SubscriptionUpdater.RulesAlarmPrefix + subscription.id,
 						interval,
 						firstFetchTimeoutMs,
-						() => SubscriptionUpdater.readRulesSubscription(subscription));
+						() => SubscriptionUpdater.readRulesSubscriptionById(subscription.id));
 
 					const timerObj = {
 						timerId: timerId,
@@ -287,6 +290,17 @@ export class SubscriptionUpdater {
 			return true;
 		});
 		SubscriptionUpdater.rulesSubscriptionTimers = remainingTimers;
+	}
+
+	/** Used by the timers. The subscription object is replaced when the settings are changed or restored, so it should be found again */
+	private static readRulesSubscriptionById(subscriptionId: string) {
+		for (const profile of Settings.current.proxyProfiles) {
+			const subscription = profile.rulesSubscriptions?.find(item => item.id == subscriptionId);
+			if (subscription) {
+				SubscriptionUpdater.readRulesSubscription(subscription);
+				return;
+			}
+		}
 	}
 
 	private static readRulesSubscription(subscription: ProxyRulesSubscription) {
@@ -365,6 +379,14 @@ export class SubscriptionUpdater {
 		}
 
 		// Fallback for environments without alarms support
+		if (firstFetchTimeoutMs > 0) {
+			const handle = { timer: null as any };
+			handle.timer = setTimeout(() => {
+				callback();
+				handle.timer = setInterval(callback, intervalMs);
+			}, firstFetchTimeoutMs);
+			return handle;
+		}
 		return setInterval(callback, intervalMs);
 	}
 
@@ -375,7 +397,7 @@ export class SubscriptionUpdater {
 		if (typeof timerId === "string" && SubscriptionUpdater.usesAlarms())
 			api.alarms.clear(timerId);
 		else
-			clearInterval(timerId);
+			clearInterval(typeof timerId === "object" ? timerId.timer : timerId);
 	}
 
 	public static handleAlarm(alarm: any) {

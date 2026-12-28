@@ -273,6 +273,54 @@ export class ProxyRules {
 		return null;
 	}
 
+	/**
+	 * Same as `findMatchedUrlInRulesInfo`, but in the order of the AlwaysEnabled profile:
+	 * proxy rules are checked before whitelist rules, because there they force the proxy and override any bypass.
+	 * Keep this in the same order as the AlwaysEnabled profile in the proxy engine.
+	 */
+	public static findMatchedUrlInRulesInfoForAlwaysEnabled(searchUrl: string, compiledRules: CompiledProxyRulesInfo): {
+		compiledRule: CompiledProxyRule,
+		matchedRuleSource: CompiledProxyRulesMatchedSource
+	} | null {
+		// user proxy rules (force proxy)
+		let userMatchedRule = ProxyRules.findMatchedUrlInRules(searchUrl, compiledRules.Rules);
+		if (userMatchedRule) {
+			return {
+				compiledRule: userMatchedRule,
+				matchedRuleSource: CompiledProxyRulesMatchedSource.Rules
+			};
+		}
+
+		// user whitelist rules (bypass proxy)
+		let userWhitelistMatchedRule = ProxyRules.findMatchedUrlInRules(searchUrl, compiledRules.WhitelistRules)
+		if (userWhitelistMatchedRule) {
+			return {
+				compiledRule: userWhitelistMatchedRule,
+				matchedRuleSource: CompiledProxyRulesMatchedSource.WhitelistRules
+			};
+		}
+
+		// subscription proxy rules (force proxy)
+		let subMatchedRule = ProxyRules.findMatchedUrlInRules(searchUrl, compiledRules.SubscriptionRules);
+		if (subMatchedRule) {
+			return {
+				compiledRule: subMatchedRule,
+				matchedRuleSource: CompiledProxyRulesMatchedSource.SubscriptionRules
+			};
+		}
+
+		// subscription whitelist rules (bypass proxy)
+		let subWhitelistMatchedRule = ProxyRules.findMatchedUrlInRules(searchUrl, compiledRules.WhitelistSubscriptionRules)
+		if (subWhitelistMatchedRule) {
+			return {
+				compiledRule: subWhitelistMatchedRule,
+				matchedRuleSource: CompiledProxyRulesMatchedSource.WhitelistSubscriptionRules
+			};
+		}
+
+		return null;
+	}
+
 	public static findMatchedDomainRule(searchDomain: string, rules: CompiledProxyRule[]): CompiledProxyRule | null {
 		let url = searchDomain.toLowerCase();
 		if (!url.includes(":/"))
@@ -323,21 +371,21 @@ export class ProxyRules {
 							return rule;
 
 						let ruleSearchHost = Utils.extractHostNameFromInvalidUrl(rule.search);
-						if (ruleSearchHost != null) {
+						if (ruleSearchHost == null)
+							continue;
 
+						if (domainHostLowerCase == null) {
+							domainHostLowerCase = Utils.extractHostNameFromUrl(lowerCaseUrl);
 							if (domainHostLowerCase == null) {
-								domainHostLowerCase = Utils.extractHostNameFromUrl(lowerCaseUrl);
-								if (domainHostLowerCase == null) {
-									continue;
-								}
-							}
-
-							// should be the same
-							if (ruleSearchHost != domainHostLowerCase && !domainHostLowerCase.endsWith('.' + ruleSearchHost))
 								continue;
-
-							// after this state, we are sure that the url is for the same domain, now just checking the path
+							}
 						}
+
+						// should be the same
+						if (ruleSearchHost != domainHostLowerCase && !domainHostLowerCase.endsWith('.' + ruleSearchHost))
+							continue;
+
+						// after this state, we are sure that the url is for the same domain, now just checking the path
 
 						// subdomains
 						if (schemaLessUrlLowerCase.includes('.' + rule.search))
@@ -441,13 +489,14 @@ export class ProxyRules {
 									return rule;
 
 								let ruleSearchHost = Utils.extractHostFromInvalidUrl(rule.search);
-								if (ruleSearchHost != null) {
-									// should be the same
-									if (ruleSearchHost != domainHostLowerCase && !domainHostLowerCase.endsWith('.' + ruleSearchHost))
-										continue;
+								if (ruleSearchHost == null)
+									continue;
 
-									// after this state, we are sure that the url is for the same domain, now just checking the path
-								}
+								// should be the same
+								if (ruleSearchHost != domainHostLowerCase && !domainHostLowerCase.endsWith('.' + ruleSearchHost))
+									continue;
+
+								// after this state, we are sure that the url is for the same domain, now just checking the path
 
 								// subdomains
 								if (schemaLessUrlLowerCase.includes('.' + rule.search))

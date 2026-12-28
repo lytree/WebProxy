@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "ltr"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "Direct (sans Proxy)"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "Smart Proxy"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "Depuis l'onglet parent"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "Contourné depuis l'onglet parent"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "Correspondance"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "Metre à jour {0}"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy : hébergez votre propre VPN n’importe où, même sur un hébergement mutualisé"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "Résistant à la censure, sans VPS nécessaire et démarrage gratuit."
+	},
 	"settingsTabAboutDescription": {
 		"message": "Utiliser des proxies ne peut pas être plus facile avec WebProxy. Pensez-y comme une solution de configuration unique et oubli. Avec WebProxy, vous n'avez pas besoin de changer votre proxy manuellement ou de l'activer et le désactiver. Tout ce que vous avez à faire est de dire à WebProxy que vous voulez activer le proxy pour votre site web souhaité avec juste un clic. Après cela, lorsque vous visitez ce site web spécifique, WebProxy agira et toutes vos données pour ce site web seront transférées via le proxy, sans que vous fassiez quoi que ce soit."
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "Proxy par onglet/origine désactivé"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "Activer le contournement par onglet/origine"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "Lorsqu'une règle de contournement correspond à l'URL d'un onglet, toutes les requêtes de cet onglet contournent le proxy et se connectent directement, même vers d'autres domaines. Vous n'aurez pas besoin de règles distinctes pour chaque domaine chargé par la page."
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "Activer le proxy par onglet/origine pour cette règle"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "Lorsqu’elle est activée, les requêtes provenant de l’onglet/de l’origine correspondants utilisent aussi le proxy de cette règle."
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "Activer le contournement par onglet/origine pour cette règle"
 	},
 	"settingsGeneralSyncing": {
 		"message": "Synchronisation"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "Proxy DNS lors de l'utilisation de SOCKS 5"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "Pour une meilleure confidentialité DNS, réglez DNS via HTTPS de Firefox sur « Personnalisé » et cochez « Toujours m’avertir si le DNS sécurisé n’est pas disponible »."
 	},
 	"settingsServersUsername": {
 		"message": "Nom d’Utilisateur"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "Serveur proxy changé à {0}"
+	},
+	"popupWebProxy": {
+		"message": "Smart Proxy"
 	}
 }

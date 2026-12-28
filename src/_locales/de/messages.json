@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "ltr"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "Direkt (Kein Proxy)"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "WebProxy"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "Vom übergeordneten Tab"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "Umgangen vom übergeordneten Tab"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "Übereinstimmung"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "Zu {0} aktualisieren"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy: Hosten Sie Ihr eigenes VPN überall, sogar auf Shared Hosting"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "Zensurresistent, kein VPS erforderlich, kostenloser Einstieg."
+	},
 	"settingsTabAboutDescription": {
 		"message": "Proxys zu verwenden, könnte dank WebProxy nicht einfacher sein. Es handelt sich quasi um eine Einmal-konfigurieren-und-dann-vergessen-Lösung. Mit WebProxy müssen Sie Ihren Proxy weder manuell ändern noch an- oder ausschalten. Ein Klick reicht aus, um WebProxy mitzuteilen, ob Sie den Proxy für eine bestimmte Website einschalten wollen. Wenn Sie danach jene Website aufrufen, wird WebProxy alle übertragenen Daten durch den Proxy leiten, ohne dass Sie irgendetwas tun müssen."
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "Proxy pro Tab/Origin deaktiviert"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "Umgehung pro Tab/Origin aktivieren"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "Wenn eine Umgehungsregel auf die URL eines Tabs zutrifft, umgehen alle Anfragen dieses Tabs den Proxy und verbinden sich direkt, auch zu anderen Domains. Sie benötigen keine eigenen Regeln für jede Domain, die die Seite lädt."
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "Proxy pro Tab/Ursprung für diese Regel aktivieren"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "Wenn aktiviert, verwenden Anfragen aus dem übereinstimmenden Tab/Ursprung ebenfalls den Proxy dieser Regel."
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "Umgehung pro Tab/Ursprung für diese Regel aktivieren"
 	},
 	"settingsGeneralSyncing": {
 		"message": "Synchronisieren"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "Bei Verwendung von SOCKS 5 DNS-Anfragen durch Proxy leiten"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "Für mehr DNS-Privatsphäre stellen Sie DNS über HTTPS in Firefox auf „Benutzerdefiniert“ und aktivieren Sie „Immer warnen, wenn kein sicheres DNS verfügbar ist“."
 	},
 	"settingsServersUsername": {
 		"message": "Benutzername"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "Proxy-Server auf {0} geändert"
+	},
+	"popupWebProxy": {
+		"message": "WebProxy"
 	}
 }

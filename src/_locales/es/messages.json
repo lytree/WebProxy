@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "ltr"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "Directo (Sin Proxy)"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "Proxy Inteligente"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "De la pestaña principal"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "Omitido por la pestaña principal"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "Coincidente"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "Actualizado a {0}"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy: aloja tu propio VPN en cualquier lugar, incluso en hosting compartido"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "Resistente a la censura, sin necesidad de VPS y gratis para empezar."
+	},
 	"settingsTabAboutDescription": {
 		"message": "Usa patrones para automáticamente definir reglas para Proxificar tu experiencia web. Con Proxy inteligente, no necesitas cambiar manualmente el Proxy y encenderlo y apagarlo. Puedes agregar tus sitios web deseados a la lista de las reglas del Proxy con sólo un click. Luego de eso, cuando visites ese sitio web específico, Proxy Inteligente actuará y toda tu data para el sitio web será transferida por el proxy, sin hacer nada."
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "Proxy por pestaña/origen deshabilitado"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "Habilitar omisión por pestaña/origen"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "Cuando una regla de omisión coincide con la URL de una pestaña, todas las solicitudes de esa pestaña omiten el proxy y se conectan directamente, incluso a otros dominios. No necesitará reglas separadas para cada dominio que cargue la página."
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "Habilitar proxy por pestaña/origen para esta regla"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "Cuando está activado, las solicitudes de la pestaña/origen coincidente también usan el proxy de esta regla."
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "Habilitar omisión por pestaña/origen para esta regla"
 	},
 	"settingsGeneralSyncing": {
 		"message": "Sincronización"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "Proxy DNS cuando use SOCKS v5"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "Para mejorar la privacidad DNS, configure DNS sobre HTTPS de Firefox en \"Personalizado\" y marque \"Avisarme siempre si el DNS seguro no está disponible\"."
 	},
 	"settingsServersUsername": {
 		"message": "Nombre de usuario"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "El servidor proxy cambió a {0}"
+	},
+	"popupWebProxy": {
+		"message": "Proxy Inteligente"
 	}
 }

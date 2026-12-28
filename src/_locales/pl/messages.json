@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "ltr"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "Bezpośrednio (bez proxy)"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "Inteligentny Proxy"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "Z karty nadrzędnej"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "Pominięte z karty nadrzędnej"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "Dopasowano"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "Aktualizuj do {0}"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy: hostuj własny VPN wszędzie, nawet na hostingu współdzielonym"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "Odporny na cenzurę, bez potrzeby korzystania z VPS i darmowy na start."
+	},
 	"settingsTabAboutDescription": {
 		"message": "Korzystanie z proxy nie może być łatwiejsze dzięki WebProxy. Pomyśl o tym jak o rozwiązaniu: skonfiguruj raz i zapomnij. Dzięki WebProxy nie musisz ręcznie zmieniać swojego proxy ani włączać i wyłączać go. Wszystko co musisz zrobić to powiedzieć WebProxy, że chcesz włączyć proxy dla wybranej strony jednym kliknięciem. Potem, gdy odwiedzisz tę konkretną stronę, WebProxy zadziała i wszystkie twoje dane dla tej strony będą przesyłane przez proxy, bez żadnego twojego działania."
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "Proxy dla karty/źródła wyłączone"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "Włącz pomijanie proxy dla karty/źródła"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "Gdy reguła pomijania pasuje do adresu URL karty, wszystkie żądania z tej karty pomijają proxy i łączą się bezpośrednio, nawet z innymi domenami. Nie potrzebujesz osobnych reguł dla każdej domeny wczytywanej przez stronę."
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "Włącz proxy dla karty/źródła dla tej reguły"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "Po włączeniu żądania z pasującej karty/źródła również używają proxy tej reguły."
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "Włącz pomijanie proxy dla karty/źródła dla tej reguły"
 	},
 	"settingsGeneralSyncing": {
 		"message": "Synchronizacja"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "Proxy DNS podczas używania SOCKS 5"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "Aby zwiększyć prywatność DNS, ustaw DNS poprzez HTTPS w Firefoksie na „Własne ustawienia” i zaznacz „Zawsze ostrzega, jeśli zabezpieczony serwer DNS jest niedostępny”."
 	},
 	"settingsServersUsername": {
 		"message": "Nazwa użytkownika"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "Serwer proxy zmieniony na {0}"
+	},
+	"popupWebProxy": {
+		"message": "Inteligentny Proxy"
 	}
 }

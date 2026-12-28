@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "ltr"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "直接連接（無代理）"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "智能判斷"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "遵循父標籤頁"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "遵循父標籤頁繞過"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "已匹配"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "更新至版本 {0}"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy：隨處自行託管 VPN，即使是共享主機也可以"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "抗審查、無需 VPS，免費開始使用。"
+	},
 	"settingsTabAboutDescription": {
 		"message": "使用模式來自動化定義用於代理你的網頁的規則。WebProxy 將讓你無需手動改變和開關代理。你可以將所需頁面添加到規則，之後，當你訪問這些特定頁面，WebProxy 就會爲頁面自動啓動代理。"
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "已爲每個標籤/來源停用代理"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "爲每個標籤/來源啓用繞過代理"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "當繞過規則符合某個分頁的網址時，該分頁的所有請求都會繞過代理並直接連線，即使是連往其他網域。您不需要爲頁面載入的每個網域分別建立規則。"
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "為此規則啟用依分頁/來源使用代理"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "啟用後，來自相符分頁/來源的請求也會使用此規則的代理。"
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "為此規則啟用依分頁/來源繞過代理"
 	},
 	"settingsGeneralSyncing": {
 		"message": "同步"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "使用 SOCKS 5 時代理 DNS"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "為提升 DNS 隱私，請將 Firefox 的 DNS over HTTPS 設為「自訂」並勾選「無法使用安全 DNS 時，總是警告我」。"
 	},
 	"settingsServersUsername": {
 		"message": "用戶名"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "代理服務器更改爲 {0}"
+	},
+	"popupWebProxy": {
+		"message": "智能判斷"
 	}
 }

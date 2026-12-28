@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "ltr"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "Langsung (Tanpa Proksi)"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "Proksi Pintar"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "Dari tab induk"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "Dilewati dari tab induk"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "Cocok"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "Perbarui ke {0}"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy: host VPN Anda sendiri di mana saja, bahkan di shared hosting"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "Tahan sensor, tidak memerlukan VPS, dan gratis untuk memulai."
+	},
 	"settingsTabAboutDescription": {
 		"message": "Menggunakan proxy jadi lebih mudah dengan WebProxy. Anggap ini sebagai solusi \"konfigurasi sekali, lupakan\". Dengan WebProxy Anda tidak perlu mengubah proxy secara manual atau menyalakan/mematikan. Cukup beri tahu WebProxy bahwa Anda ingin mengaktifkan proxy untuk situs yang diinginkan dengan satu klik. Setelah itu, ketika Anda mengunjungi situs tersebut, WebProxy akan bekerja dan semua data untuk situs itu akan dikirim melalui proxy tanpa tindakan tambahan dari Anda."
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "Proxy per tab/origin dinonaktifkan"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "Aktifkan bypass per tab/asal"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "Saat aturan bypass cocok dengan URL sebuah tab, semua permintaan dari tab tersebut melewati proxy dan terhubung langsung, bahkan ke domain lain. Anda tidak perlu aturan terpisah untuk setiap domain yang dimuat halaman."
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "Aktifkan proxy per tab/origin untuk aturan ini"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "Jika diaktifkan, permintaan dari tab/origin yang cocok juga menggunakan proxy aturan ini."
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "Aktifkan bypass per tab/origin untuk aturan ini"
 	},
 	"settingsGeneralSyncing": {
 		"message": "Sinkronisasi"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "Proxy DNS saat menggunakan SOCKS 5"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "Untuk privasi DNS yang lebih baik, atur DNS melalui HTTPS di Firefox ke \"Custom\" dan centang \"Always warn me if secure DNS isn't available\"."
 	},
 	"settingsServersUsername": {
 		"message": "Nama pengguna"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "Server proxy diubah menjadi {0}"
+	},
+	"popupWebProxy": {
+		"message": "Proksi Pintar"
 	}
 }

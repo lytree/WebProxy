@@ -1,4 +1,4 @@
-{
+﻿{
 	"uiDirection": {
 		"message": "rtl"
 	},
@@ -30,7 +30,7 @@
 	"popupNoProxy": {
 		"message": "مباشرة (بدون بروكسي)"
 	},
-	"popupWebProxy": {
+	"popupSmartProxy": {
 		"message": "سمارت بروكسي"
 	},
 	"popupAlwaysEnable": {
@@ -174,6 +174,9 @@
 	"proxyableGridCol_RuleStatus_ProxyPerOrigin": {
 		"message": "من التبويب الأصل"
 	},
+	"proxyableGridCol_RuleStatus_BypassPerOrigin": {
+		"message": "تم التجاوز من التبويب الأصل"
+	},
 	"proxyableGridCol_RuleStatus_MatchedRule": {
 		"message": "مطابق"
 	},
@@ -213,6 +216,12 @@
 	"settingsTabUpdateText": {
 		"message": "تحديث إلى {0}"
 	},
+	"settingsAffiliateAdTitle": {
+		"message": "AvaProxy: استضف VPN بنفسك في أي مكان، حتى على الاستضافة المشتركة"
+	},
+	"settingsAffiliateAdDescription": {
+		"message": "مقاوم للرقابة، لا حاجة إلى VPS، والبدء مجاني."
+	},
 	"settingsTabAboutDescription": {
 		"message": "استخدام البروكسي أصبح أسهل مع WebProxy. اعتبره حلًا \"اضبط مرة وانسَ\". مع WebProxy لا تحتاج لتغيير البروكسي يدويًا أو تشغيله وإيقافه. كل ما عليك هو إخبار WebProxy بأنك تريد تفعيل البروكسي لموقع معين بنقرة واحدة. بعد ذلك، عندما تزور ذلك الموقع، سيتولى WebProxy توجيه جميع بيانات ذلك الموقع عبر البروكسي تلقائيًا."
 	},
@@ -234,11 +243,20 @@
 	"settingsGeneralProxyPerOriginDisabled": {
 		"message": "تم تعطيل البروكسي لكل تبويب/أصل"
 	},
+	"settingsGeneralBypassPerOrigin": {
+		"message": "تفعيل التجاوز لكل تبويب/أصل"
+	},
+	"settingsGeneralBypassPerOriginDesc": {
+		"message": "عندما تتطابق قاعدة تجاوز مع عنوان التبويب، فإن جميع الطلبات من ذلك التبويب تتجاوز البروكسي وتتصل مباشرة، حتى إلى النطاقات الأخرى. لن تحتاج إلى قواعد منفصلة لكل نطاق تحمّله الصفحة."
+	},
 	"settingsRuleEnableProxyPerOrigin": {
 		"message": "تمكين الوكيل لكل علامة تبويب/مصدر لهذه القاعدة"
 	},
 	"settingsRuleEnableProxyPerOriginDesc": {
 		"message": "عند التمكين، ستستخدم الطلبات من علامة التبويب/المصدر المطابق أيضًا وكيل هذه القاعدة."
+	},
+	"settingsRuleEnableBypassPerOrigin": {
+		"message": "تمكين التجاوز لكل علامة تبويب/مصدر لهذه القاعدة"
 	},
 	"settingsGeneralSyncing": {
 		"message": "المزامنة"
@@ -680,6 +698,9 @@
 	},
 	"settingsServersProxyDNS": {
 		"message": "استخدام DNS عبر البروكسي عند استخدام SOCKS 5"
+	},
+	"settingsServersFirefoxDnsPrivacyHint": {
+		"message": "لتحسين خصوصية DNS، اضبط DNS عبر HTTPS في Firefox على \"مخصّص\" وفعّل \"أبلغني دائمًا إذا لم يكن DNS الآمن متاحًا\"."
 	},
 	"settingsServersUsername": {
 		"message": "اسم المستخدم"
@@ -1316,5 +1337,8 @@
 	},
 	"notificationShortcutProxyServerChanged": {
 		"message": "تم تغيير خادم البروكسي إلى {0}"
+	},
+	"popupWebProxy": {
+		"message": "سمارت بروكسي"
 	}
 }
